@@ -1,0 +1,110 @@
+# Glance settings. Copy to config.toml and make it yours: config.toml is git-ignored.
+# After editing: ./deploy.sh from your computer, or sudo systemctl restart glance on the Pi.
+
+[display]
+page_seconds = 10     # how long each page stays up
+ticker_speed = 36     # stock ticker scroll speed in px/s (0 = static)
+font = "inter"        # "inter" (apt fonts-inter) or "iosevka" (install.sh downloads it)
+# framebuffer = "fb_ili9486"           # /sys/class/graphics/fb*/name of the LCD
+# touch = "ADS7846 Touchscreen"        # evdev name of the touch panel
+
+[presence]
+# Optional. Your computer touches this file on the Pi over ssh every minute while you are using it
+# (heartbeat/ has a Windows script for that). When the file is older than stale_seconds, or missing,
+# Glance shows the away screen. /tmp is RAM on Raspberry Pi OS, so no SD card writes.
+# Delete this section to always show the dashboard.
+heartbeat_file = "/tmp/desk-heartbeat"
+stale_seconds = 150
+tap_wake_minutes = 15  # a tap on the away screen shows the dashboard for this long
+
+[away]
+# "photos": each photo in photos_dir becomes greyscale pixel art that builds from falling
+# pieces, holds, then drains away for the next one, in shuffled order.
+# "clock": clock + weather. With no photos in the folder it shows the clock anyway.
+mode = "photos"
+photos_dir = "photos"   # relative to the Glance folder; deploy.sh syncs it to the Pi
+build_seconds = 150     # time to drop every piece of one photo
+hold_minutes = 2.5      # how long the finished photo stays up
+pixel = 2               # pixel-art grid in px
+greys = 16              # shades from black to white
+
+[markets]
+# Yahoo Finance symbols. Indexes use ^ (e.g. "^GSPC"), crypto "BTC-USD".
+symbols = ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "BTC-USD"]
+
+# One block per city. The first one also shows in the header and on the away screen.
+# tz is an IANA time zone; unit is "fahrenheit" or "celsius".
+[[weather]]
+name = "New York"
+lat = 40.7128
+lon = -74.0060
+tz = "America/New_York"
+unit = "fahrenheit"
+
+[[weather]]
+name = "London"
+lat = 51.5074
+lon = -0.1278
+tz = "Europe/London"
+unit = "celsius"
+
+# Teams to follow, by ESPN team id (the README's "Following a team" shows how to look one up).
+# Soccer: use league = "all" so cup and European games are included.
+[[teams]]
+name = "Celtics"
+sport = "basketball"
+league = "nba"
+id = "2"
+comp = "NBA"
+
+[[teams]]
+name = "Chelsea"
+sport = "soccer"
+league = "all"
+id = "363"
+
+[[teams]]
+name = "Bayern"
+sport = "soccer"
+league = "all"
+id = "132"
+
+[[teams]]
+name = "Sounders"
+sport = "soccer"
+league = "all"
+id = "9726"
+
+# Optional: an extra Results row for a cricket league from ESPN's cricket scoreboard
+# (8048 is the Indian Premier League). Off-season it shows when the next season starts.
+# [ipl]
+# league = "8048"
+
+# One page per block. Headlines alternate between the feeds so one busy outlet cannot fill the page.
+[[news]]
+title = "Top Stories"
+feeds = [
+  { name = "BBC", url = "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  { name = "NPR", url = "https://feeds.npr.org/1001/rss.xml" },
+]
+
+[[news]]
+title = "Tech"
+feeds = [
+  { name = "The Verge", url = "https://www.theverge.com/rss/index.xml" },
+  { name = "Ars Technica", url = "https://feeds.arstechnica.com/arstechnica/index" },
+]
+
+[[news]]
+title = "Business"
+feeds = [
+  { name = "CNBC", url = "https://www.cnbc.com/id/10000664/device/rss/rss.html" },
+  { name = "MarketWatch", url = "https://feeds.content.dowjones.io/public/rss/mw_topstories" },
+]
+
+[[news]]
+title = "Sports"
+feeds = [
+  { name = "ESPN", url = "https://www.espn.com/espn/rss/news" },
+  { name = "BBC Sport", url = "https://feeds.bbci.co.uk/sport/rss.xml" },
+]

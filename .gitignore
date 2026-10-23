@@ -1,0 +1,9 @@
+# Your own settings and photos stay local
+config.toml
+deploy.env
+photos/*
+!photos/.gitkeep
+CLAUDE.md
+
+preview/
+__pycache__/

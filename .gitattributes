@@ -1,0 +1,5 @@
+# Scripts run on the Pi: keep LF even when cloned on Windows
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.gif binary
