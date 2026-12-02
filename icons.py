@@ -112,26 +112,31 @@ def weather(code, is_day, size):
 
 @lru_cache(maxsize=64)
 def sparkline(values, w, h, color, base=None):
-    """Intraday price line; base (previous close) is drawn as a dashed line."""
+    """Intraday price line; prev close is a dashed baseline with a live endpoint dot."""
     S = 3
     im = Image.new("RGBA", (w * S, h * S), CLEAR)
-    if len(values) < 2:
+    if not values or len(values) < 2:
         return im.resize((w, h), Image.LANCZOS)
     d = ImageDraw.Draw(im)
     lo = min(values + ((base,) if base else ()))
     hi = max(values + ((base,) if base else ()))
-    span = (hi - lo) or 1
-    pad = 2 * S
+    span = (hi - lo) or 1.0
+    pad_x = 4 * S
+    pad_y = 4 * S
 
     def pt(i, v):
-        return (pad + i * (w * S - 2 * pad) / (len(values) - 1),
-                pad + (hi - v) * (h * S - 2 * pad) / span)
+        return (pad_x + i * (w * S - 2 * pad_x - 3 * S) / (len(values) - 1),
+                pad_y + (hi - v) * (h * S - 2 * pad_y) / span)
 
     if base:
         y = pt(0, base)[1]
-        for x in range(0, w * S, 6 * S):
-            d.line([(x, y), (x + 3 * S, y)], fill=(80, 80, 88, 255), width=S)
+        for x in range(pad_x, w * S - pad_x, 7 * S):
+            d.line([(x, y), (min(x + 4 * S, w * S - pad_x), y)], fill=(104, 116, 136, 220), width=S)
     pts = [pt(i, v) for i, v in enumerate(values)]
-    d.polygon(pts + [(pts[-1][0], h * S), (pts[0][0], h * S)], fill=color + (46,))
+    d.polygon(pts + [(pts[-1][0], h * S - S), (pts[0][0], h * S - S)], fill=color + (44,))
     d.line(pts, fill=color + (255,), width=2 * S, joint="curve")
+    ex, ey = pts[-1]
+    r_glow, r_dot = 4.5 * S, 2.5 * S
+    d.ellipse([ex - r_glow, ey - r_glow, ex + r_glow, ey + r_glow], fill=color + (95,))
+    d.ellipse([ex - r_dot, ey - r_dot, ex + r_dot, ey + r_dot], fill=(255, 255, 255, 255))
     return im.resize((w, h), Image.LANCZOS)

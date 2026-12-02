@@ -4,7 +4,7 @@
 [display]
 page_seconds = 10     # how long each page stays up
 ticker_speed = 36     # stock ticker scroll speed in px/s (0 = static)
-font = "inter"        # "inter" (apt fonts-inter) or "iosevka" (install.sh downloads it)
+theme = "bento"       # "bento" (tactile cards) or "precision" (Swiss/F1 grid)
 # framebuffer = "fb_ili9486"           # /sys/class/graphics/fb*/name of the LCD
 # touch = "ADS7846 Touchscreen"        # evdev name of the touch panel
 

@@ -27,9 +27,9 @@ if [[ ! -f config.toml ]]; then
   echo "Created config.toml from config.example.toml. Edit it to pick your teams, cities, stocks and news."
 fi
 
-# Iosevka is not packaged in Debian: fetch the four weights Glance uses when the config asks for it.
+# Iosevka is not packaged in Debian: fetch the four weights Glance uses for tabular numbers and precision UI.
 IOSEVKA=/usr/local/share/fonts/iosevka
-if grep -Eq '^\s*font\s*=\s*"iosevka"' config.toml && [[ ! -f $IOSEVKA/Iosevka-Bold.ttf ]]; then
+if [[ ! -f $IOSEVKA/Iosevka-Bold.ttf ]]; then
   echo "Downloading Iosevka"
   tmp=$(mktemp -d)
   curl -fsSL -o "$tmp/iosevka.zip" \

@@ -241,8 +241,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--preview", metavar="DIR", help="save every page as PNGs instead of drawing on the LCD")
     p.add_argument("--config", metavar="FILE", help="config file (default: config.toml next to this script)")
+    p.add_argument("--theme", choices=("bento", "precision"), help="override [display] theme")
     args = p.parse_args()
     cfg = load_config(args.config)
+    if args.theme:
+        cfg.setdefault("display", {})["theme"] = args.theme
     if args.preview:
         preview(cfg, args.preview)
     else:

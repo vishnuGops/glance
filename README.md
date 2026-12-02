@@ -12,6 +12,7 @@ from your desk it becomes a pixel-art photo frame.
 - **News**: one page per topic, mixing headlines from several RSS feeds.
 - **Away mode**: when your computer has been idle, the screen turns into a photo frame that builds each photo out of falling pixel-art pieces, or a large clock.
 - **Touch**: tap to go to the next page, hold to pause.
+- **Themes**: switch between `bento` (tactile cards) and `precision` (Swiss/F1 timing grid) in `config.toml`.
 - **Lightweight**: draws straight to the framebuffer with no X server or browser. About 6% CPU and 90 MB RAM on a Pi 3B+.
 - **No API keys**: every data source is free and keyless.
 
@@ -29,6 +30,17 @@ from your desk it becomes a pixel-art photo frame.
 
 Every screen is 320×480 and is rendered by the same code that drives the LCD (`dashboard.py --preview`).
 The photo frame demo uses Caspar David Friedrich's *Wanderer above the Sea of Fog* (public domain).
+
+### Themes
+
+Set `theme` under `[display]` in `config.toml` (or pass `--theme bento|precision` to `dashboard.py`):
+
+- **`bento`** *(default, shown above)*: tactile dark-slate cards with left semantic accent stripes, day/night weather cards with 3-day temperature range bars, and segmented pill navigation.
+- **`precision`**: pitch-black Swiss/F1 timing grid with two-sided aligned scoreboards, inverted badges for today's games and big market movers, a 3-column weather forecast table, and an amber progress track.
+
+![Glance precision theme: up next, results, weather and markets](docs/images/precision.png)
+
+Both themes pair Inter (for team names, labels and headlines) with Iosevka (for tabular clocks, scores, prices and percentages).
 
 ## Hardware
 
@@ -70,7 +82,7 @@ cd ~/glance
 
 `install.sh` is safe to re-run. It:
 
-- installs the Python packages and the Inter font with apt (only the ones that are missing)
+- installs the Python packages and the Inter and Iosevka fonts (only the ones that are missing)
 - creates `config.toml` from `config.example.toml`
 - adds you to the `video` and `input` groups
 - installs a `glance` systemd service that starts on boot
@@ -92,7 +104,7 @@ Everything lives in `config.toml`. [`config.example.toml`](config.example.toml) 
 
 | Section | What it controls |
 |---|---|
-| `[display]` | Seconds per page, ticker speed, font (`inter` or `iosevka`), and the framebuffer and touch device names if yours differ |
+| `[display]` | Seconds per page, ticker speed, theme (`bento` or `precision`), and the framebuffer and touch device names if yours differ |
 | `[[weather]]` | One block per city: `name`, `lat`, `lon`, IANA `tz`, `unit` (`fahrenheit`/`celsius`). The first city is shown in the header |
 | `[markets]` | `symbols`: any Yahoo Finance symbols, e.g. `"AAPL"`, `"^GSPC"`, `"BTC-USD"` |
 | `[[teams]]` | One block per team: `name`, ESPN `sport`, `league` and team `id` |
