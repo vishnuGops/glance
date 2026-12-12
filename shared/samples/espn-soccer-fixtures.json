@@ -1,0 +1,159 @@
+{
+ "events": [
+  {
+   "id": "401879202",
+   "date": "2026-12-21T20:00Z",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Mon, December 21st at 3:00 PM EST",
+       "shortDetail": "12/21 - 3:00 PM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "363",
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "363",
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "shortDisplayName": "Chelsea",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+          "rel": [
+           "full",
+           "default"
+          ]
+         },
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/363.png",
+          "rel": [
+           "full",
+           "dark"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "362",
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "362",
+        "abbreviation": "AVL",
+        "displayName": "Aston Villa",
+        "shortDisplayName": "Aston Villa",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+          "rel": [
+           "full",
+           "default"
+          ]
+         },
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/362.png",
+          "rel": [
+           "full",
+           "dark"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "shortName": "Premier League",
+    "slug": "eng.1"
+   }
+  },
+  {
+   "id": "401878736",
+   "date": "2026-12-27T14:00Z",
+   "competitions": [
+    {
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sun, December 27th at 9:00 AM EST",
+       "shortDetail": "12/27 - 9:00 AM EST"
+      }
+     },
+     "competitors": [
+      {
+       "id": "388",
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "388",
+        "abbreviation": "COV",
+        "displayName": "Coventry City",
+        "shortDisplayName": "Coventry",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+          "rel": [
+           "full",
+           "default"
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "id": "363",
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "363",
+        "abbreviation": "CHE",
+        "displayName": "Chelsea",
+        "shortDisplayName": "Chelsea",
+        "logos": [
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+          "rel": [
+           "full",
+           "default"
+          ]
+         },
+         {
+          "href": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/363.png",
+          "rel": [
+           "full",
+           "dark"
+          ]
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "league": {
+    "id": "700",
+    "name": "English Premier League",
+    "shortName": "Premier League",
+    "slug": "eng.1"
+   }
+  }
+ ]
+}

@@ -27,6 +27,7 @@ Base URL: `https://site.api.espn.com/apis/site/v2/sports`
 - `score` is either a plain value or an object with `displayValue`. `winner` can be a boolean or the string `"true"`.
 - The state is `pre`, `in` or `post`, under `status.type.state`.
 - For dark backgrounds, prefer the logo whose `rel` contains `dark`. Cache logos: they rarely change.
+- Team colours (`color`, `alternateColor`) are in the live summary, not in the schedule's opponents.
 - Friendlies are left out (competition name contains "friendl").
 
 ## Weather (Open-Meteo)

@@ -8,7 +8,7 @@ on a small screen that's always there. Every data source is free and keyless.
 | App | Runs on | Status |
 |---|---|---|
 | [**Glance for Raspberry Pi**](pi/README.md) | A Pi with a 3.5" SPI touchscreen | Working |
-| [**Glance for Android**](android/README.md) | A spare phone on a stand, portrait or landscape | Planned |
+| [**Glance for Android**](android/README.md) | A spare phone on a stand, portrait or landscape | In development |
 
 The apps are independent, each with its own look. What they have in common, the data sources and how to read
 them, is written down in [`shared/`](shared/data-sources.md).

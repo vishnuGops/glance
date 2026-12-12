@@ -1,0 +1,82 @@
+{
+ "header": {
+  "competitions": [
+   {
+    "status": {
+     "type": {
+      "id": "26",
+      "name": "STATUS_SECOND_HALF",
+      "state": "in",
+      "completed": false,
+      "description": "Second Half",
+      "detail": "58'",
+      "shortDetail": "58'",
+      "statusPrimary": "58'"
+     }
+    },
+    "competitors": [
+     {
+      "id": "382",
+      "homeAway": "home",
+      "winner": false,
+      "score": "1",
+      "team": {
+       "id": "382",
+       "abbreviation": "MNC",
+       "displayName": "Manchester City",
+       "shortDisplayName": "Man City",
+       "color": "99c5ea",
+       "alternateColor": "000000",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+         "rel": [
+          "full",
+          "default"
+         ]
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/382.png",
+         "rel": [
+          "full",
+          "dark"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "id": "363",
+      "homeAway": "away",
+      "winner": false,
+      "score": "1",
+      "team": {
+       "id": "363",
+       "abbreviation": "CHE",
+       "displayName": "Chelsea",
+       "shortDisplayName": "Chelsea",
+       "color": "144992",
+       "alternateColor": "FFFFFF",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+         "rel": [
+          "full",
+          "default"
+         ]
+        },
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/363.png",
+         "rel": [
+          "full",
+          "dark"
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
