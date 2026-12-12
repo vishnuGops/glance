@@ -1,8 +1,8 @@
 # Your own settings and photos stay local
 config.toml
 deploy.env
-photos/*
-!photos/.gitkeep
+pi/photos/*
+!pi/photos/.gitkeep
 CLAUDE.md
 
 preview/
