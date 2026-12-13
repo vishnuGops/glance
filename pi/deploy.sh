@@ -20,8 +20,9 @@ if [[ -n "${PI_IP:-}" ]]; then  # mDNS (*.local) can be flaky, especially from W
 fi
 
 "${SSH[@]}" "$PI_HOST" "mkdir -p ~/$REMOTE_DIR"
-"${SCP[@]}" dashboard.py sources.py render.py icons.py fb.py photoframe.py install.sh \
+"${SCP[@]}" dashboard.py sources.py render.py panel.py icons.py fb.py photoframe.py install.sh \
   config.toml config.example.toml "$PI_HOST:$REMOTE_DIR/"
+"${SCP[@]}" -r fonts "$PI_HOST:$REMOTE_DIR/"
 # Photos for the away screen: replace the Pi's copy so deleted photos go too.
 "${SSH[@]}" "$PI_HOST" "rm -rf ~/$REMOTE_DIR/photos && mkdir -p ~/$REMOTE_DIR/photos"
 if compgen -G "photos/*.*" >/dev/null; then

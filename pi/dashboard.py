@@ -4,7 +4,8 @@
 Draws straight to the LCD's framebuffer (no X). Pages rotate every few
 seconds; tap the screen to skip ahead, hold for a second to pause. When your
 computer's heartbeat goes stale it shows the away screen instead
-(falling-pixel photo frame, or a clock); a tap wakes it.
+(falling-pixel photo frame, or a clock); a tap wakes it. With a [panel] section in
+the config it shows the surveillance panel (panel.py) instead of all that.
 
     dashboard.py              run on the LCD
     dashboard.py --preview D  fetch once and save every page as PNGs in D
@@ -24,6 +25,7 @@ from datetime import datetime
 import numpy as np
 from PIL import Image
 
+import panel
 import photoframe
 import render
 import sources
@@ -96,12 +98,14 @@ def run(cfg):
         sys.exit(f"LCD is {fb.width}x{fb.height}, expected {render.W}x{render.H} (portrait): "
                  "set dtoverlay=tft35a:rotate=0 (or rotate=180) in /boot/firmware/config.txt")
     store = sources.Store()
-    sources.start(store, cfg)
-    r = render.Renderer(cfg)
     taps = queue.Queue()
     threading.Thread(target=touch_events, args=(taps, disp.get("touch", "ADS7846 Touchscreen")),
                      name="touch", daemon=True).start()
     fb.clear()
+    if "panel" in cfg:
+        panel.run(cfg, fb, store, taps)
+    sources.start(store, cfg)
+    r = render.Renderer(cfg)
 
     page_secs = disp.get("page_seconds", 10)
     speed = disp.get("ticker_speed", 36)
@@ -247,7 +251,7 @@ def main():
     if args.theme:
         cfg.setdefault("display", {})["theme"] = args.theme
     if args.preview:
-        preview(cfg, args.preview)
+        (panel.preview if "panel" in cfg else preview)(cfg, args.preview)
     else:
         run(cfg)
 

@@ -42,6 +42,18 @@ Set `theme` under `[display]` in `config.toml` (or pass `--theme bento|precision
 
 Both themes pair Inter (for team names, labels and headlines) with Iosevka (for tabular clocks, scores, prices and percentages).
 
+### Surveillance panel
+
+Add a `[panel]` section to `config.toml` and the screen becomes a status panel for an
+[EYEz](https://github.com/vishnuGops/surveillance_cam) camera recorder instead of the dashboard:
+
+- **Clock**, **weather** (the first city, now and the next three days) and **EYEz** (recording state, last motion, storage), one per screen.
+- Flat colour from sunrise to sunset, colour on black from sunset to sunrise.
+- If a camera or EYEz itself goes down, a red screen takes over until it is fixed. Recording switched off shows in orange.
+- Tap for the next screen, hold to pause.
+
+Delete the section to get the dashboard back.
+
 ## Hardware
 
 - A **Raspberry Pi** (developed on a Pi 3B+; any model with the 40-pin header should work).

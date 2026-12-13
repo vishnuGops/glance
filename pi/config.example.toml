@@ -8,6 +8,11 @@ theme = "bento"       # "bento" (tactile cards) or "precision" (Swiss/F1 grid)
 # framebuffer = "fb_ili9486"           # /sys/class/graphics/fb*/name of the LCD
 # touch = "ADS7846 Touchscreen"        # evdev name of the touch panel
 
+# Optional: run as a surveillance panel instead. Three full-screen pages (clock, weather for the first
+# city below, and the status of an EYEz camera recorder); everything else in this file is ignored.
+# [panel]
+# eyez_url = "http://127.0.0.1:8000"
+
 [presence]
 # Optional. Your computer touches this file on the Pi over ssh every minute while you are using it
 # (heartbeat/ has a Windows script for that). When the file is older than stale_seconds, or missing,

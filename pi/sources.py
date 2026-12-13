@@ -224,7 +224,7 @@ def fetch_weather(city):
         latitude=city["lat"], longitude=city["lon"], timezone=city["tz"],
         temperature_unit=city.get("unit", "fahrenheit"), forecast_days=5,
         current="temperature_2m,apparent_temperature,weather_code,is_day",
-        daily="weather_code,temperature_2m_max,temperature_2m_min",
+        daily="weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset",
     )
     cur, day = d["current"], d["daily"]
     return {
@@ -234,7 +234,8 @@ def fetch_weather(city):
         "is_day": cur.get("is_day", 1) == 1,
         "unit": "C" if city.get("unit") == "celsius" else "F",
         "days": [{"date": day["time"][i], "code": day["weather_code"][i],
-                  "hi": day["temperature_2m_max"][i], "lo": day["temperature_2m_min"][i]}
+                  "hi": day["temperature_2m_max"][i], "lo": day["temperature_2m_min"][i],
+                  "sunrise": day["sunrise"][i], "sunset": day["sunset"][i]}
                  for i in range(len(day["time"]))],
     }
 
