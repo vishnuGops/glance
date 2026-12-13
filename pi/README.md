@@ -13,6 +13,7 @@ from your desk it becomes a pixel-art photo frame.
 - **Away mode**: when your computer has been idle, the screen turns into a photo frame that builds each photo out of falling pixel-art pieces, or a large clock.
 - **Touch**: tap to go to the next page, hold to pause.
 - **Themes**: switch between `bento` (tactile cards) and `precision` (Swiss/F1 timing grid) in `config.toml`.
+- **Surveillance panel**: or use the screen for a clock, the weather and the status of your security cameras ([see below](#surveillance-panel)).
 - **Lightweight**: draws straight to the framebuffer with no X server or browser. About 6% CPU and 90 MB RAM on a Pi 3B+.
 - **No API keys**: every data source is free and keyless.
 
@@ -47,12 +48,20 @@ Both themes pair Inter (for team names, labels and headlines) with Iosevka (for 
 Add a `[panel]` section to `config.toml` and the screen becomes a status panel for an
 [EYEz](https://github.com/vishnuGops/surveillance_cam) camera recorder instead of the dashboard:
 
+![Surveillance panel: clock, weather, recording, camera down, and the night colours](docs/images/panel.png)
+
 - **Clock**, **weather** (the first city, now and the next three days) and **EYEz** (recording state, last motion, storage), one per screen.
 - Flat colour from sunrise to sunset, colour on black from sunset to sunrise.
 - If a camera or EYEz itself goes down, a red screen takes over until it is fixed. Recording switched off shows in orange.
 - Tap for the next screen, hold to pause.
 
-Delete the section to get the dashboard back.
+```toml
+[panel]
+eyez_url = "http://127.0.0.1:8000"   # EYEz on the same Pi
+```
+
+It uses `page_seconds` and the first `[[weather]]` city; the other sections are ignored. Delete `[panel]` to get the
+dashboard back.
 
 ## Hardware
 
@@ -121,6 +130,7 @@ Everything lives in `config.toml`. [`config.example.toml`](config.example.toml) 
 | `[markets]` | `symbols`: any Yahoo Finance symbols, e.g. `"AAPL"`, `"^GSPC"`, `"BTC-USD"` |
 | `[[teams]]` | One block per team: `name`, ESPN `sport`, `league` and team `id` |
 | `[[news]]` | One page per block: a `title` and a list of RSS `feeds` |
+| `[panel]` | Optional: run as a [surveillance panel](#surveillance-panel). `eyez_url` is the address of EYEz |
 | `[presence]` | Optional away detection through a heartbeat file (see below) |
 | `[away]` | `photos` or `clock`, plus photo frame timing, pixel size and number of grey shades |
 | `[ipl]` | Optional cricket row from ESPN's cricket scoreboard |
@@ -200,6 +210,8 @@ photo you delete locally is removed from the Pi too.
 | Tap | Next page (or wake from the away screen) |
 | Hold for about 1 s | Pause on the current page; hold again to resume |
 
+While the surveillance panel shows a red alert, a tap shows the next page for one turn, then the alert returns.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -208,6 +220,7 @@ photo you delete locally is removed from the Pi too.
 | `no framebuffer named fb_ili9486` | The overlay isn't loaded. Check `dtparam=spi=on` and the `dtoverlay` line in `/boot/firmware/config.txt`, or set `framebuffer` under `[display]` to the name in `/sys/class/graphics/fb*/name` |
 | Touch does nothing | Run `python3 -c "import evdev; print([evdev.InputDevice(p).name for p in evdev.list_devices()])"` and set `touch` under `[display]` to your panel's name |
 | Stuck on the away screen | No heartbeat is arriving. Remove `[presence]`, or check that `ls -l /tmp/desk-heartbeat` shows a fresh time |
+| Stuck on a red screen | The surveillance panel stays there until the camera or EYEz works again. Check the camera's USB cable and `systemctl status eyez` |
 | A page says "Loading…" or a source stops updating | Check `journalctl -u glance -f`. Failed fetches keep the last good data and retry within 2 minutes |
 
 ## How it works
@@ -217,6 +230,7 @@ photo you delete locally is removed from the Pi too.
 - `render.py`: all drawing, with Pillow. `icons.py`: weather icons and sparklines.
 - `fb.py`: the framebuffer, written through `mmap`.
 - `photoframe.py`: the falling-pixel photo frame. `python3 photoframe.py PHOTO out.gif` renders one build as a GIF.
+- `panel.py`: the surveillance panel. Tests: `python3 -m unittest discover -s tests`.
 
 The SPI link runs at 16 MHz, so a full 320×480 frame takes about 150 ms. Glance changes the whole
 screen only on a page turn, and writes only the framebuffer rows that actually changed. That keeps

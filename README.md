@@ -13,6 +13,11 @@ on a small screen that's always there. Every data source is free and keyless.
 The apps are independent, each with its own look. What they have in common, the data sources and how to read
 them, is written down in [`shared/`](shared/data-sources.md).
 
+The Pi app can also run as a [**surveillance panel**](pi/README.md#surveillance-panel): a clock, the weather and the
+status of an [EYEz](https://github.com/vishnuGops/surveillance_cam) camera recorder.
+
+![Surveillance panel: clock, weather, recording, camera down, and the night colours](pi/docs/images/panel.png)
+
 ## Updating an older Pi install
 
 The Pi app used to live at the top of this repo and now lives in `pi/`. If you cloned Glance onto your Pi
