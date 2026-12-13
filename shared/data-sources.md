@@ -13,7 +13,8 @@ fetch should keep the last good data and retry within 2 minutes.
 | ESPN site API | Cricket league | 5 min in season, otherwise 6 h |
 | Open-Meteo | Weather | 15 min |
 | Yahoo chart API | Quotes and sparklines | 60 s, or 15 min when the market is closed |
-| RSS | Headlines | 10 min |
+| RSS | Headlines | 10 min (Android: 2.5 min for breaking news topics) |
+| Parqet | Company logos (Android) | Cached |
 
 ## Sports (ESPN)
 
@@ -50,3 +51,11 @@ Base URL: `https://site.api.espn.com/apis/site/v2/sports`
 
 Decode HTML entities in titles, collapse whitespace and drop duplicate titles. Sort each feed newest first, then
 take turns between feeds so one busy outlet can't fill the page.
+
+Feeds don't mark breaking news. The Android app treats a very recent publication time as breaking, but feeds often list
+a story late: at a quiet hour, 1 of 12 feeds had one under 15 minutes old.
+
+## Company logos (Parqet)
+
+`https://assets.parqet.com/logos/symbol/{symbol}?format=png&size=200`. It covers US stocks and large ETFs. A few are wrong
+(`NOW`), so the app's config can name another image per symbol.

@@ -43,5 +43,7 @@ if [[ -f config.toml ]]; then
 else
   echo "No config.toml: using the example settings."
 fi
-"${ADB[@]}" shell am force-stop "$APP"
+# force-stop does nothing while Glance is the device owner, so ask it to restart itself.
+"${ADB[@]}" shell am start -n "$APP/.MainActivity" --ez reload true >/dev/null
+sleep 2
 "${ADB[@]}" shell am start -n "$APP/.MainActivity"

@@ -3,18 +3,27 @@
 
 [display]
 clock = "12h"          # "12h" or "24h". The time zone is the first [[weather]] city's
-tile_seconds = 12      # how long a tile shows one item before moving to the next
-poster_seconds = 45    # while a followed team plays: full-screen score for this long...
-mosaic_seconds = 15    # ...then the mosaic for this long. 0 = stay on the score
+page_seconds = 10      # how long each screen stays
+breaking_minutes = 15  # a headline this fresh, from a [[news]] topic with breaking = true, gets its own screen
 
 [night]
 # Optional: a dim red clock between these times. A tap shows the dashboard for a few minutes.
 start = "22:30"
 end = "06:30"
 
+[away]
+# Optional: the screensaver. Dim colours on black once the computer that sends the heartbeat
+# (pi/heartbeat/desk-heartbeat.ps1) has been idle, locked or off for this long.
+minutes = 10
+wake_minutes = 10      # a tap brings the colours back for this long
+page_seconds = 30
+
 [markets]
 # Yahoo Finance symbols. The first one decides whether the market counts as open.
 symbols = ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "BTC-USD"]
+# Company logos come from assets.parqet.com. To replace one, or add a missing one:
+# [markets.logos]
+# NOW = "https://www.google.com/s2/favicons?domain=servicenow.com&sz=128"
 
 [[weather]]
 name = "New York"
@@ -51,6 +60,7 @@ id = "132"
 
 [[news]]
 title = "Top Stories"
+breaking = true
 feeds = [
   { name = "BBC", url = "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { name = "NPR", url = "https://feeds.npr.org/1001/rss.xml" },

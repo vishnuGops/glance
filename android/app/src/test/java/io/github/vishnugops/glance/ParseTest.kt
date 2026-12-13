@@ -22,7 +22,8 @@ class ParseTest {
             assertEquals("post", it.state)
             assertTrue(it.teams[0].home)
             assertNotNull(it.teams[0].score?.toIntOrNull())
-            assertTrue("dark" in it.teams[0].logo!!)
+            assertFalse("dark" in it.teams[0].logo!!)
+            assertTrue("dark" in it.teams[0].logoDark!!)
             assertTrue(it.comp.isNotEmpty())
         }
     }
@@ -83,6 +84,8 @@ class ParseTest {
         assertEquals(2, c.news[0].feeds.size)
         assertTrue(LocalTime.of(2, 0) in c.night!!)
         assertFalse(LocalTime.of(6, 30) in c.night)
+        assertEquals(Away(10, 10, 30), c.away)
+        assertEquals(listOf(true, false), c.news.map { it.breaking })
     }
 
     @Test fun `a config mistake is reported`() {

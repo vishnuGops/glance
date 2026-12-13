@@ -86,7 +86,8 @@ object Parse {
         return Team(
             id = t.optString("id"),
             name = t.text("shortDisplayName") ?: t.text("displayName") ?: t.text("abbreviation") ?: "?",
-            logo = (dark ?: logos.firstOrNull())?.text("href") ?: t.text("logo"),
+            logo = logos.firstOrNull()?.text("href") ?: t.text("logo"),
+            logoDark = dark?.text("href"),
             score = if (score != null) score.text("displayValue") else x.text("score"),
             winner = x.optString("winner") == "true",
             home = x.optString("homeAway") == "home",

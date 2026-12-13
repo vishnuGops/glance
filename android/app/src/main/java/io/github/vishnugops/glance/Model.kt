@@ -14,6 +14,7 @@ data class Team(
     val home: Boolean,
     val color: Int? = null,  // 0xRRGGBB; only known once the game has been live
     val alt: Int? = null,
+    val logoDark: String? = null,  // for black backgrounds
 )
 
 data class Game(
@@ -60,11 +61,13 @@ data class Data(
 
     val live = all.filter { it.live }.sortedBy { it.date }
 
-    fun upcoming(now: Instant) = all.filter { it.state == "pre" && it.date > now }.sortedBy { it.date }
+    /** Games in the next week, soonest first. */
+    fun upcoming(now: Instant) =
+        all.filter { it.state == "pre" && it.date > now && it.date < now.plus(Duration.ofDays(7)) }.sortedBy { it.date }
 
-    /** Each team's latest result, newest first, as long as it is recent enough to be news. */
-    fun results(now: Instant) = games.values.mapNotNull { g -> g.filter { it.state == "post" }.maxByOrNull { it.date } }
-        .distinctBy { it.id }.filter { it.date > now.minus(Duration.ofDays(10)) }.sortedByDescending { it.date }
+    /** Everything that ended in the last two days, newest first. */
+    fun results(now: Instant) =
+        all.filter { it.state == "post" && it.date > now.minus(Duration.ofDays(2)) }.sortedByDescending { it.date }
 
     /** Biggest movers first. */
     fun movers() = quotes.values.filter { it.change != null }.sortedByDescending { abs(it.change!!) }

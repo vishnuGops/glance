@@ -1,9 +1,10 @@
 # Registers (or updates) the "Glance Heartbeat" scheduled task for the current user. No elevation needed.
 # Triggers: every minute while logged on, plus 3 s after unlocking so the dashboard wakes right away.
+# Leave out -PiHost if you only have the Android app.
 #   .\install.ps1 -PiHost pi@raspberrypi.local [-PiIp 192.168.1.50] [-IdleMinutes 15]
 # Remove: Unregister-ScheduledTask -TaskName 'Glance Heartbeat' -Confirm:$false
 param(
-    [Parameter(Mandatory)][string]$PiHost,
+    [string]$PiHost = '',
     [string]$PiIp = '',
     [string]$File = '/tmp/desk-heartbeat',
     [int]$IdleMinutes = 15
@@ -12,7 +13,8 @@ $name = 'Glance Heartbeat'
 $user = "$env:USERDOMAIN\$env:USERNAME"
 $script = Join-Path $PSScriptRoot 'desk-heartbeat.ps1'
 
-$params = "-PiHost `"$PiHost`" -File `"$File`" -IdleMinutes $IdleMinutes"
+$params = "-File `"$File`" -IdleMinutes $IdleMinutes"
+if ($PiHost) { $params += " -PiHost `"$PiHost`"" }
 if ($PiIp) { $params += " -PiIp `"$PiIp`"" }
 
 # conhost --headless keeps a console window from flashing up every minute.
@@ -29,6 +31,6 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
 
 Register-ScheduledTask -TaskName $name -Action $action -Trigger @($every, $unlock) -Principal $principal `
     -Settings $settings -Force `
-    -Description "Touches $File on $PiHost while this PC is in use, so Glance knows someone is at the desk. Source: $PSScriptRoot" |
+    -Description "Tells Glance (the Pi over ssh, the phone by broadcast) that this PC is in use. Source: $PSScriptRoot" |
     Out-Null
 Get-ScheduledTask -TaskName $name | Select-Object TaskName, State

@@ -7,12 +7,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -26,21 +23,26 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -54,9 +56,7 @@ private fun family(res: Int, vararg weights: Int) = FontFamily(weights.map {
     Font(res, FontWeight(it), variationSettings = FontVariation.Settings(FontVariation.weight(it)))
 })
 
-val Onest = family(R.font.onest, 500, 600, 700)
-val Sofia = family(R.font.sofia_sans_extra_condensed, 600, 800, 900)
-val Schibsted = family(R.font.schibsted_grotesk, 400, 500)
+private val Sofia = family(R.font.sofia_sans_extra_condensed, 700, 800, 900)
 
 /** Text in design units. With [min] set it shrinks from [size] until it fits its box. */
 @Composable
@@ -64,25 +64,46 @@ fun Txt(
     text: String,
     size: Int,
     modifier: Modifier = Modifier,
-    weight: Int = 600,
-    color: Color = Color.Unspecified,
-    family: FontFamily = Onest,
-    line: Float = 1.2f,
-    spacing: Float = 0f,
+    weight: Int = 900,
+    color: Color = LocalInk.current,
+    line: Float = 1f,
     maxLines: Int = Int.MAX_VALUE,
     min: Int? = null,
     align: TextAlign = TextAlign.Start,
-    wrap: Boolean = true,
+    wrap: Boolean = maxLines > 1,
 ) = BasicText(
-    text, modifier,
+    text, if (maxLines == 1) modifier.lineBox(size * line) else modifier,
     style = TextStyle(
-        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = family,
-        lineHeight = line.em, letterSpacing = spacing.em, fontFeatureSettings = if (family == Schibsted) null else "tnum"  /* its colon gets digit-wide */, textAlign = align,
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sofia, textAlign = align,
+        lineHeight = line.em, letterSpacing = (-0.01).em,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     ),
     overflow = if (min == null) TextOverflow.Ellipsis else TextOverflow.Clip,
     softWrap = wrap, maxLines = maxLines,
     autoSize = min?.let { TextAutoSize.StepBased(it.sp, size.sp, 1.sp) },
 )
+
+/** Gives a single line exactly [units] of height. An auto-sized line ignores its lineHeight and would take far more. */
+private fun Modifier.lineBox(units: Float) = layout { measurable, constraints ->
+    val p = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    val h = units.dp.roundToPx()
+    layout(p.width, h) { p.place(0, (h - p.height) / 2) }
+}
+
+/** The largest size, up to [max], at which every one of [texts] fits [room] on one line. Keeps the names in a card equal. */
+@Composable
+fun fitSize(max: Int, room: Dp, vararg texts: String): Int {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(max, room, density, texts.toList()) {
+        val style = TextStyle(fontSize = max.sp, fontWeight = FontWeight(900), fontFamily = Sofia, letterSpacing = (-0.01).em)
+        val widest = texts.maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1, density = density).size.width }
+        val px = with(density) { room.toPx() }
+        if (widest <= px) max else (max * px / widest).toInt().coerceAtLeast(20)
+    }
+}
+
+val LocalInk = compositionLocalOf { Color.White }
 
 /** The time, updated on the minute. */
 @Composable
@@ -91,20 +112,6 @@ fun rememberNow(zone: ZoneId): State<ZonedDateTime> = produceState(ZonedDateTime
         delay(60_000 - System.currentTimeMillis() % 60_000 + 5)
         value = ZonedDateTime.now(zone)
     }
-}
-
-/** Counts up every [seconds], starting [phase] seconds late so tiles don't all change at once. */
-@Composable
-fun rememberTick(seconds: Int, phase: Int, taps: Int): Int {
-    var n by remember { mutableIntStateOf(0) }
-    LaunchedEffect(seconds) {
-        delay(phase * 1000L)
-        while (true) {
-            delay(seconds * 1000L)
-            n++
-        }
-    }
-    return n + taps
 }
 
 /** OLED care: drift everything by a few pixels, a new spot every two minutes. */
@@ -128,21 +135,16 @@ fun skeleton(t: ZonedDateTime, skeleton: String): String =
 
 fun dayName(t: ZonedDateTime, now: ZonedDateTime): String =
     when (val days = ChronoUnit.DAYS.between(now.toLocalDate(), t.toLocalDate())) {
-        0L -> if (t > now && t.toLocalTime() >= LocalTime.of(17, 0)) "Tonight" else "Today"
+        0L -> "Today"
         1L -> "Tomorrow"
         -1L -> "Yesterday"
         in -6L..6L -> skeleton(t, "EEEE")
         else -> if (days > 300) skeleton(t, "yMMMd") else skeleton(t, "MMMd")
     }
 
-/** "7:30 PM, in 6 h" today, "Tomorrow 7:30 PM" later on. */
+/** "5 PM", "5:30 PM" or "17:00". */
 @Composable
-fun kickoff(at: Instant, now: ZonedDateTime): String {
-    val t = at.atZone(now.zone)
-    if (t.toLocalDate() != now.toLocalDate()) return "${dayName(t, now)} ${clock(t)}"
-    val m = Duration.between(now, t).toMinutes()
-    return "${clock(t)}, in ${if (m < 60) "$m min" else "${(m / 60.0).roundToInt()} h"}"
-}
+fun kickoff(t: ZonedDateTime) = if (!LocalClock24.current && t.minute == 0) DateTimeFormatter.ofPattern("h a", Locale.US).format(t) else clock(t)
 
 fun ago(t: Instant?, now: ZonedDateTime): String? {
     val m = Duration.between(t ?: return null, now.toInstant()).toMinutes()
@@ -154,7 +156,8 @@ fun ago(t: Instant?, now: ZonedDateTime): String? {
     }
 }
 
-fun percent(x: Double) = String.format(Locale.US, "%s%.2f%%", if (x < 0) "−" else "+", abs(x))
+fun percent(x: Double) = String.format(Locale.US, "%s%.1f%%", if (x < 0) "−" else "+", abs(x))
+fun price(p: Double?) = p?.let { String.format(Locale.US, if (it >= 10_000) "%,.0f" else "%,.2f", it) } ?: ""
 fun deg(x: Double) = "${x.roundToInt()}°"
 
 enum class Sky(val label: String) {
@@ -197,7 +200,7 @@ fun SkyIcon(sky: Sky, isDay: Boolean, modifier: Modifier = Modifier) =
                     when (sky) {
                         Sky.Rain -> drawLine(ink, Offset(x, 74 * u), Offset(x - 6 * u, 92 * u), 6 * u, StrokeCap.Round)
                         Sky.Snow -> drawCircle(Color.White, 5 * u, Offset(x, (if (i == 1) 90 else 80) * u))
-                        Sky.Fog -> drawLine(ink, Offset(16 * u, (70 + i * 11) * u), Offset(84 * u, (70 + i * 11) * u), 5 * u, StrokeCap.Round)
+                        Sky.Fog -> drawLine(Color(0xFFF4FAFD), Offset(16 * u, (70 + i * 11) * u), Offset(84 * u, (70 + i * 11) * u), 5 * u, StrokeCap.Round)
                         Sky.Storm -> if (i == 1) drawPath(
                             Path().apply {
                                 moveTo(54 * u, 60 * u); lineTo(38 * u, 82 * u); lineTo(49 * u, 82 * u)
@@ -223,7 +226,7 @@ fun Spark(values: List<Double>, color: Color, modifier: Modifier = Modifier) = C
     if (values.size < 2) return@Canvas
     val lo = values.min()
     val range = (values.max() - lo).takeIf { it > 0 } ?: 1.0
-    val w = 2.4.dp.toPx()
+    val w = 4.dp.toPx()
     val path = Path()
     values.forEachIndexed { i, v ->
         val x = w + (size.width - 2 * w) * i / (values.size - 1)

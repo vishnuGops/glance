@@ -152,7 +152,7 @@ sleeps, shuts down or loses the network, the heartbeat stops and the Pi goes to 
 
 **Windows**: `pi/heartbeat/` contains a scheduled task that touches the file every minute while you're
 unlocked and active (any input in the last 15 minutes). It needs key-based ssh to the Pi; no admin
-rights are required.
+rights are required. It also broadcasts `glance idle=SECONDS` on the local network for the Android app.
 
 ```powershell
 .\pi\heartbeat\install.ps1 -PiHost pi@raspberrypi.local            # add -PiIp 192.168.1.50 if .local is flaky

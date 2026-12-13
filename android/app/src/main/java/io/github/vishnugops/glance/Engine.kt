@@ -32,7 +32,7 @@ class Engine(private val cfg: Config, private val src: Sources) {
             val w = src.weather(c)
             put { it.copy(weather = it.weather + (c.name to w)) }
         }
-        for (n in cfg.news) every("news ${n.title}", { 600 }) {
+        for (n in cfg.news) every("news ${n.title}", { if (n.breaking) 150 else 600 }) {
             val items = src.news(n)
             put { it.copy(news = it.news + (n.title to items)) }
         }
